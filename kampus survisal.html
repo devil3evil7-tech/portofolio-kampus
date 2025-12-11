@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Malang Student Survival App</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
+
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .animate-in { animation: fadeIn 0.5s ease-out; }
+        .animate-bounce-slow { animation: bounce 2s infinite; }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Custom scrollbar for tutorial */
+        .tutorial-scroll::-webkit-scrollbar { width: 6px; }
+        .tutorial-scroll::-webkit-scrollbar-track { background: rgba(0,0,0,0.1); }
+        .tutorial-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.3); border-radius: 3px; }
+    </style>
+</head>
+<body class="bg-gray-900 text-white min-h-screen overflow-x-hidden">
+
+    <!-- App Container -->
+    <div id="app" class="min-h-screen w-full relative">
+        <!-- Content will be injected here by JavaScript -->
+    </div>
+
+    <script>
+        // --- DATABASE PERTANYAAN & TANTANGAN (POOL 20 SOAL PER KATEGORI) ---
+        const questionsData = {
+            DKV: [
+                { id: 1, question: "Begadang sampai jam 3 pagi demi 'inspirasi' (padahal scrolling Pinterest)?", habit: "Zombie Mode", challenge: { title: "Stretching Leher", icon: "activity", color: "text-yellow-500", desc: "Putar leher pelan-pelan agar tidak kaku.", duration: "20 Detik", tutorial: ["Putar ke kanan 5x.", "Putar ke kiri 5x."] } },
+                { id: 2, question: "Meja penuh botol kopi bekas/sampah kertas?", habit: "Hoarding", challenge: { title: "Squat pungut sampah", icon: "trash-2", color: "text-red-500", desc: "Jongkok berdiri seolah memungut sampah.", duration: "10 Repetisi", tutorial: ["Jongkok.", "Berdiri.", "Ulangi."] } },
+                { id: 3, question: "Lupa makan nasi seharian karena asyik layouting?", habit: "Maag Hunter", challenge: { title: "Tepuk Perut", icon: "utensils", color: "text-blue-500", desc: "Tepuk perut perlahan sambil lompat kecil.", duration: "20 Repetisi", tutorial: ["Lompat.", "Tepuk perut."] } },
+                { id: 4, question: "Marah di sosmed soal revisi klien padahal kamu yang salah baca brief?", habit: "Drama Queen", challenge: { title: "Tarik Napas Singa", icon: "zap", color: "text-orange-500", desc: "Tarik napas, buang suara 'HAAH' keras.", duration: "3 Kali", tutorial: ["Tarik napas.", "Buka mulut lebar.", "Hembuskan."] } },
+                { id: 5, question: "Duduk miring saat menggambar sampai punggung nyeri?", habit: "Scoliosis", challenge: { title: "Wall Sit", icon: "smile", color: "text-pink-500", desc: "Duduk sandar tembok tanpa kursi.", duration: "30 Detik", tutorial: ["Tempel tembok.", "Turunkan paha.", "Tahan."] } },
+                { id: 6, question: "Software crash belum di-save?", habit: "Panic Attack", challenge: { title: "Sujud Syukur", icon: "rotate-ccw", color: "text-gray-500", desc: "Bungkukkan badan ke depan (stretching punggung).", duration: "15 Detik", tutorial: ["Berdiri.", "Bungkuk sentuh jari kaki."] } },
+                { id: 7, question: "Download font bajakan untuk proyek komersial?", habit: "Piracy", challenge: { title: "Kibas Tangan", icon: "alert-triangle", color: "text-red-600", desc: "Kibaskan tangan seolah membuang dosa.", duration: "20 Detik", tutorial: ["Angkat tangan.", "Kibas cepat."] } },
+                { id: 8, question: "Layer Photoshop/AI tidak dinamai (Layer 1, Layer 1 copy)?", habit: "Chaos Organizer", challenge: { title: "Rapikan Udara", icon: "layers", color: "text-purple-500", desc: "Gerakan tangan menata balok imajiner.", duration: "20 Detik", tutorial: ["Geser tangan kiri ke kanan.", "Susun balok udara."] } },
+                { id: 9, question: "Debat kusir CMYK vs RGB sama tukang print?", habit: "Sok Tahu", challenge: { title: "Tutup Mulut", icon: "mic-off", color: "text-gray-400", desc: "Tutup mulut dengan tangan, lalu squat.", duration: "10 Repetisi", tutorial: ["Tutup mulut.", "Jongkok.", "Berdiri."] } },
+                { id: 10, question: "Deadline 1 jam lagi baru mulai kerjakan?", habit: "Adrenaline Junkie", challenge: { title: "Lari Sprint", icon: "wind", color: "text-blue-400", desc: "Lari di tempat secepat mungkin!", duration: "20 Detik", tutorial: ["Lari di tempat.", "Angkat lutut tinggi."] } },
+                { id: 11, question: "Beli alat lukis mahal tapi jarang dipakai?", habit: "Lapar Mata", challenge: { title: "Dompet Kosong", icon: "credit-card", color: "text-green-500", desc: "Tepuk saku celana bergantian dengan cepat.", duration: "30 Detik", tutorial: ["Tepuk saku kiri.", "Tepuk saku kanan.", "Percepat."] } },
+                { id: 12, question: "Menghina desain spanduk pecel lele di pinggir jalan?", habit: "Design Snob", challenge: { title: "Hormat Tiang", icon: "flag", color: "text-yellow-600", desc: "Berdiri sikap hormat pada benda terdekat.", duration: "30 Detik", tutorial: ["Badan tegak.", "Tangan hormat.", "Tahan."] } },
+                { id: 13, question: "Mata minus nambah tiap semester?", habit: "Rabun Dini", challenge: { title: "Pijat Mata", icon: "eye", color: "text-blue-300", desc: "Pejamkan mata, pijat kelopak lembut.", duration: "20 Detik", tutorial: ["Tutup mata.", "Putar jari di kelopak."] } },
+                { id: 14, question: "Lupa mandi 2 hari pas deadline?", habit: "Bau Apek", challenge: { title: "Kipas Badan", icon: "wind", color: "text-gray-500", desc: "Kibaskan baju/kaosmu naik turun.", duration: "30 Detik", tutorial: ["Tarik kaos.", "Kibas-kibas angin."] } },
+                { id: 15, question: "Sketsa ide sering tapi mudah hilang?", habit: "Ceroboh", challenge: { title: "Cari Barang", icon: "search", color: "text-orange-400", desc: "Tengok kanan kiri bawah meja cepat.", duration: "20 Detik", tutorial: ["Lihat kolong.", "Lihat atas.", "Ulangi."] } },
+                { id: 16, question: "Stylus Pen hilang entah kemana?", habit: "Lupa Naruh", challenge: { title: "Raba Saku", icon: "help-circle", color: "text-red-400", desc: "Raba seluruh badan mencari pen imajiner.", duration: "15 Detik", tutorial: ["Cek saku.", "Cek telinga.", "Cek meja."] } },
+                { id: 17, question: "Laptop ditinggal render sambil tidur?", habit: "Pasrah", challenge: { title: "Plank Menunggu", icon: "clock", color: "text-yellow-500", desc: "Lakukan Plank sambil menunggu.", duration: "30 Detik", tutorial: ["Siku di lantai.", "Badan lurus.", "Tahan."] } },
+                { id: 18, question: "Typo fatal di Final Artwork yang sudah dicetak?", habit: "Typo King", challenge: { title: "Teriak Vocal", icon: "type", color: "text-pink-600", desc: "Ucapkan A-I-U-E-O dengan ekspresi wajah maksimal.", duration: "5 Set", tutorial: ["Buka mulut lebar.", "Gerakkan otot wajah."] } },
+                { id: 19, question: "Minum kopi sachet 5x sehari?", habit: "Lambung Besi", challenge: { title: "Minum Air", icon: "droplets", color: "text-blue-500", desc: "Gerakan minum air gelas besar imajiner.", duration: "5 Gelas", tutorial: ["Angkat gelas.", "Tenggak.", "Ahhh."] } },
+                { id: 20, question: "Stuck ide (Designer Block) berjam-jam?", habit: "Buntu", challenge: { title: "Jumping Jack", icon: "zap", color: "text-yellow-400", desc: "Lompat tepuk tangan untuk cairkan otak.", duration: "20 Repetisi", tutorial: ["Lompat.", "Tepuk tangan di atas."] } }
+            ],
+            TI: [
+                { id: 1, question: "Coding 4 jam nonstop tanpa berdiri?", habit: "Pantat Tepos", challenge: { title: "Squat Error", icon: "dumbbell", color: "text-purple-500", desc: "Squat 15 kali sekarang!", duration: "15 Repetisi", tutorial: ["Jongkok.", "Berdiri."] } },
+                { id: 2, question: "Mata perih tetap maksa dark mode?", habit: "Eye Strain", challenge: { title: "Kedip Cepat", icon: "eye", color: "text-green-500", desc: "Kedipkan mata cepat & kuat.", duration: "20 Detik", tutorial: ["Tutup kuat.", "Buka lebar."] } },
+                { id: 3, question: "Copy-paste StackOverflow tanpa baca?", habit: "Script Kiddie", challenge: { title: "Senam Jari", icon: "code", color: "text-pink-500", desc: "Regangkan jari ke belakang.", duration: "30 Detik", tutorial: ["Tarik jari kanan.", "Tarik jari kiri."] } },
+                { id: 4, question: "Keyboard berminyak kena gorengan?", habit: "Greasy", challenge: { title: "Gosok Tangan", icon: "trash-2", color: "text-gray-500", desc: "Gosok telapak tangan sampai panas.", duration: "20 Detik", tutorial: ["Tempel telapak.", "Gosok cepat."] } },
+                { id: 5, question: "Bilang 'Di laptopku jalan kok'?", habit: "Denial", challenge: { title: "Jumping Jack", icon: "activity", color: "text-blue-600", desc: "Reset otak dengan lompat.", duration: "20 Repetisi", tutorial: ["Lompat.", "Tepuk."] } },
+                { id: 6, question: "Push ke master hari Jumat sore?", habit: "Reckless", challenge: { title: "Sikap Pesawat", icon: "alert-triangle", color: "text-red-500", desc: "Berdiri satu kaki seimbangkan badan.", duration: "30 Detik", tutorial: ["Kaki belakang naik.", "Tangan rentang."] } },
+                { id: 7, question: "Hanya minum kopi, lupa air putih?", habit: "Dehidrasi", challenge: { title: "Lari Tempat", icon: "droplets", color: "text-blue-400", desc: "Lari lutut tinggi.", duration: "30 Detik", tutorial: ["Angkat lutut.", "Lari cepat."] } },
+                { id: 8, question: "Panik saat Git Conflict banyak?", habit: "Git Panic", challenge: { title: "Urai Benang", icon: "git-merge", color: "text-orange-500", desc: "Gerakan tangan memutar mengurai benang.", duration: "20 Detik", tutorial: ["Putar tangan.", "Tarik benang imajiner."] } },
+                { id: 9, question: "Lupa titik koma (;) bikin error sejam?", habit: "Semicolon", challenge: { title: "Loncat Satu", icon: "code", color: "text-yellow-500", desc: "Loncat satu kaki bergantian.", duration: "10 Repetisi", tutorial: ["Kanan.", "Kiri."] } },
+                { id: 10, question: "Pusing baca Regex?", habit: "Brain Melt", challenge: { title: "Pijat Pelipis", icon: "frown", color: "text-purple-400", desc: "Pijat pelipis memutar.", duration: "20 Detik", tutorial: ["Jari di pelipis.", "Putar pelan."] } },
+                { id: 11, question: "Server down, panik?", habit: "Sysadmin Cry", challenge: { title: "Tahan Napas", icon: "server", color: "text-red-600", desc: "Tahan napas sejenak untuk ketenangan.", duration: "10 Detik", tutorial: ["Tarik napas.", "Tahan.", "Hembus."] } },
+                { id: 12, question: "Buka 100 tab Chrome sekaligus?", habit: "RAM Eater", challenge: { title: "Tutup Mata", icon: "chrome", color: "text-blue-500", desc: "Tutup mata dan hitung sampai 10.", duration: "10 Detik", tutorial: ["Pejamkan mata.", "Hitung."] } },
+                { id: 13, question: "Keyboard Mechanical berisik ganggu teman?", habit: "Noisy Typer", challenge: { title: "Ketik Udara", icon: "keyboard", color: "text-gray-600", desc: "Mengetik di udara tanpa suara.", duration: "20 Detik", tutorial: ["Jari menari di udara.", "Jangan bersuara."] } },
+                { id: 14, question: "Terjebak di Tutorial Hell?", habit: "Passive Learner", challenge: { title: "Jalan Tempat", icon: "play-circle", color: "text-green-500", desc: "Jalan di tempat semangat.", duration: "30 Detik", tutorial: ["Jalan tegap.", "Ayun tangan."] } },
+                { id: 15, question: "Internet mati pas coding?", habit: "Offline Rage", challenge: { title: "Cari Sinyal", icon: "wifi-off", color: "text-red-400", desc: "Jalan keliling cari sinyal dengan tangan di atas.", duration: "20 Detik", tutorial: ["Tangan ke atas.", "Keliling ruangan."] } },
+                { id: 16, question: "Susah nengahin Div (CSS Center)?", habit: "CSS Struggle", challenge: { title: "Seimbang", icon: "layout", color: "text-blue-300", desc: "Berdiri satu kaki, tangan lurus ke atas.", duration: "20 Detik", tutorial: ["Angkat kaki.", "Tangan lurus."] } },
+                { id: 17, question: "Spaghetti Code (berantakan)?", habit: "Messy Code", challenge: { title: "Goyang Mie", icon: "code-2", color: "text-yellow-400", desc: "Goyangkan seluruh badan seperti mie.", duration: "15 Detik", tutorial: ["Goyang pinggul.", "Goyang tangan."] } },
+                { id: 18, question: "Deploy error di production?", habit: "DevOps Nightmare", challenge: { title: "Squat Hold", icon: "alert-octagon", color: "text-red-600", desc: "Tahan posisi jongkok.", duration: "20 Detik", tutorial: ["Jongkok setengah.", "Tahan diam."] } },
+                { id: 19, question: "Meeting Daily Scrum sambil ngantuk?", habit: "Sleepy Dev", challenge: { title: "Tepuk Pipi", icon: "coffee", color: "text-brown-500", desc: "Tepuk-tepuk pipi pelan biar bangun.", duration: "10 Kali", tutorial: ["Tepuk pipi kiri.", "Tepuk pipi kanan."] } },
+                { id: 20, question: "Lupa password root/admin?", habit: "Access Denied", challenge: { title: "Ketuk Kepala", icon: "lock", color: "text-gray-500", desc: "Ketuk kepala pelan dengan jari.", duration: "10 Kali", tutorial: ["Ketuk jidat.", "Ingat-ingat."] } }
+            ],
+            SISKOM: [
+                { id: 1, question: "Tangan melepuh kena solder?", habit: "Safety Hazard", challenge: { title: "Tiup Jari", icon: "zap", color: "text-yellow-600", desc: "Tiup jari-jari ritmis.", duration: "20 Detik", tutorial: ["Tiup.", "Kibas."] } },
+                { id: 2, question: "Kabel jumper ruwet?", habit: "Spaghetti", challenge: { title: "Putar Lengan", icon: "activity", color: "text-gray-500", desc: "Putar lengan luruskan otot.", duration: "20 Putaran", tutorial: ["Putar depan.", "Putar belakang."] } },
+                { id: 3, question: "Coding benar, hardware mati (kabel kendor)?", habit: "Trust Issue", challenge: { title: "Lompat Cek", icon: "cpu", color: "text-blue-500", desc: "Lompat vertikal tes koneksi.", duration: "10 Kali", tutorial: ["Lompat.", "Mendarat."] } },
+                { id: 4, question: "Kesetrum statis?", habit: "Shock", challenge: { title: "Shake Off", icon: "zap", color: "text-yellow-400", desc: "Goyang badan buang muatan.", duration: "15 Detik", tutorial: ["Goyang kaki.", "Goyang tangan."] } },
+                { id: 5, question: "Nunggu flash firmware lama?", habit: "Waiting", challenge: { title: "Plank", icon: "loader", color: "text-green-500", desc: "Plank selama loading.", duration: "30 Detik", tutorial: ["Posisi pushup.", "Tahan."] } },
+                { id: 6, question: "Nimbun komponen rongsok?", habit: "Hoarding", challenge: { title: "Squat Angkat", icon: "hard-drive", color: "text-gray-600", desc: "Simulasi angkat box berat.", duration: "15 Kali", tutorial: ["Jongkok.", "Angkat."] } },
+                { id: 7, question: "Lupa mandi asyik ngerakit?", habit: "Aroma", challenge: { title: "Kibas Ketiak", icon: "wind", color: "text-purple-500", desc: "Kepakkan tangan seperti ayam.", duration: "30 Detik", tutorial: ["Tekuk siku.", "Kepak."] } },
+                { id: 8, question: "Komponen meledak/terbakar?", habit: "Explosion", challenge: { title: "Lompat Kaget", icon: "bomb", color: "text-red-600", desc: "Lompat ke samping kanan kiri.", duration: "10 Kali", tutorial: ["Lompat kanan.", "Lompat kiri."] } },
+                { id: 9, question: "Baterai Multimeter habis pas butuh?", habit: "Low Bat", challenge: { title: "Putar Tangan", icon: "battery-low", color: "text-red-400", desc: "Putar pergelangan tangan.", duration: "20 Detik", tutorial: ["Putar kanan.", "Putar kiri."] } },
+                { id: 10, question: "Pin IC bengkok pas dipasang?", habit: "Clumsy", challenge: { title: "Luruskan Jari", icon: "cpu", color: "text-blue-600", desc: "Tarik jari-jari tangan lurus.", duration: "10 Detik", tutorial: ["Tarik jari.", "Bunyikan."] } },
+                { id: 11, question: "Arduino Bootloop?", habit: "Looping", challenge: { title: "Pusing Keliling", icon: "refresh-cw", color: "text-green-600", desc: "Berputar di tempat pelan.", duration: "3 Putaran", tutorial: ["Putar badan.", "Jangan jatuh."] } },
+                { id: 12, question: "Bau timah solder menyengat?", habit: "Toxic", challenge: { title: "Tarik Napas", icon: "wind", color: "text-gray-400", desc: "Tarik napas panjang udara segar.", duration: "5 Kali", tutorial: ["Hirup.", "Hembus."] } },
+                { id: 13, question: "PCB Short/Korslet?", habit: "Short Circuit", challenge: { title: "Tepuk Tangan", icon: "zap-off", color: "text-yellow-600", desc: "Tepuk tangan keras 1x tiap detik.", duration: "15 Kali", tutorial: ["Tepuk.", "Tepuk."] } },
+                { id: 14, question: "Power Supply drop?", habit: "Voltage Drop", challenge: { title: "Push Up Lutut", icon: "activity", color: "text-red-500", desc: "Push up ringan tumpuan lutut.", duration: "10 Kali", tutorial: ["Lutut lantai.", "Push."] } },
+                { id: 15, question: "Coding Assembly pusing?", habit: "Low Level", challenge: { title: "Geleng Kepala", icon: "code", color: "text-blue-400", desc: "Geleng kepala kiri kanan.", duration: "20 Detik", tutorial: ["Geleng kiri.", "Geleng kanan."] } },
+                { id: 16, question: "Pasang Chip kebalik?", habit: "Reverse", challenge: { title: "Putar Balik", icon: "rotate-cw", color: "text-orange-500", desc: "Loncat putar balik badan 180 derajat.", duration: "5 Kali", tutorial: ["Loncat.", "Hadap belakang."] } },
+                { id: 17, question: "Lupa pasang Ground?", habit: "Floating", challenge: { title: "Sentuh Lantai", icon: "arrow-down", color: "text-brown-500", desc: "Bungkuk sentuh lantai dengan tangan.", duration: "10 Kali", tutorial: ["Bungkuk.", "Sentuh."] } },
+                { id: 18, question: "Osiloskop mahal takut rusak?", habit: "Paranoid", challenge: { title: "Elus Dada", icon: "heart", color: "text-pink-500", desc: "Elus dada sabarkan diri.", duration: "10 Detik", tutorial: ["Elus dada.", "Sabar."] } },
+                { id: 19, question: "Baut sisa banyak habis rakit?", habit: "Extra Parts", challenge: { title: "Cari Kecil", icon: "search", color: "text-gray-500", desc: "Jalan jongkok cari barang.", duration: "10 Langkah", tutorial: ["Jongkok.", "Jalan."] } },
+                { id: 20, question: "Robot jalan mundur malah maju?", habit: "Buggy Bot", challenge: { title: "Jalan Mundur", icon: "rewind", color: "text-purple-500", desc: "Berjalan mundur hati-hati.", duration: "10 Langkah", tutorial: ["Lihat belakang.", "Mundur."] } }
+            ],
+            AKUNTANSI: [
+                { id: 1, question: "Selisih Rp 100 perak stres?", habit: "Perfeksionis", challenge: { title: "Pijat Pelipis", icon: "eye", color: "text-blue-500", desc: "Pijat pelipis redakan pusing.", duration: "20 Detik", tutorial: ["Pijat putar.", "Rileks."] } },
+                { id: 2, question: "Bungkuk Excel lama?", habit: "Hunchback", challenge: { title: "Busung Dada", icon: "activity", color: "text-green-500", desc: "Tarik tangan ke belakang, busungkan dada.", duration: "20 Detik", tutorial: ["Tangan belakang.", "Tarik."] } },
+                { id: 3, question: "Jari kram ngetik kalkulator?", habit: "Speedster", challenge: { title: "Remas Jari", icon: "calculator", color: "text-gray-600", desc: "Buka tutup kepalan tangan.", duration: "30 Kali", tutorial: ["Kepal.", "Buka."] } },
+                { id: 4, question: "Pelit makan demi hemat?", habit: "Kikir", challenge: { title: "Usap Perut", icon: "dollar-sign", color: "text-green-600", desc: "Usap perut memutar sambil squat.", duration: "15 Detik", tutorial: ["Usap.", "Squat."] } },
+                { id: 5, question: "Excel Not Responding?", habit: "Panic", challenge: { title: "Lompat Kaget", icon: "alert-triangle", color: "text-red-500", desc: "Lompat kanan kiri.", duration: "20 Detik", tutorial: ["Kanan.", "Kiri."] } },
+                { id: 6, question: "Ngarang laporan biar balance?", habit: "Fraud", challenge: { title: "Wall Sit", icon: "file-text", color: "text-green-700", desc: "Duduk tempel tembok.", duration: "30 Detik", tutorial: ["Tempel.", "Tahan."] } },
+                { id: 7, question: "Bawa kalkulator fisik kemana-mana?", habit: "Old School", challenge: { title: "Angkat Beban", icon: "dumbbell", color: "text-gray-500", desc: "Angkat beban imajiner ke atas.", duration: "20 Kali", tutorial: ["Dorong.", "Turun."] } },
+                { id: 8, question: "Lupa rumus VLOOKUP?", habit: "Excel Amnesia", challenge: { title: "Ketuk Jidat", icon: "help-circle", color: "text-orange-500", desc: "Ketuk jidat pelan pakai telapak.", duration: "10 Kali", tutorial: ["Ketuk.", "Ingat."] } },
+                { id: 9, question: "Neraca gak balance-balance?", habit: "Unbalanced", challenge: { title: "Satu Kaki", icon: "scale", color: "text-yellow-500", desc: "Berdiri satu kaki (menyeimbangkan diri).", duration: "30 Detik", tutorial: ["Angkat kaki.", "Tangan rentang."] } },
+                { id: 10, question: "Hilang struk parkir buat reimburst?", habit: "Lost Receipt", challenge: { title: "Cari Saku", icon: "search", color: "text-blue-400", desc: "Tepuk semua saku badan.", duration: "15 Detik", tutorial: ["Saku baju.", "Saku celana."] } },
+                { id: 11, question: "Pusing hitung pajak?", habit: "Tax Dizzy", challenge: { title: "Pijat Leher", icon: "frown", color: "text-purple-500", desc: "Pijat leher bagian belakang.", duration: "20 Detik", tutorial: ["Tekan leher.", "Pijat."] } },
+                { id: 12, question: "Takut uang palsu?", habit: "Paranoid", challenge: { title: "Terawang", icon: "eye", color: "text-green-400", desc: "Gerakan menerawang uang di udara.", duration: "15 Detik", tutorial: ["Angkat tangan.", "Lihat cahaya."] } },
+                { id: 13, question: "Audit dadakan datang?", habit: "Shock", challenge: { title: "Lari Tempat", icon: "wind", color: "text-red-600", desc: "Lari di tempat sangat cepat.", duration: "20 Detik", tutorial: ["Sprint.", "Cepat."] } },
+                { id: 14, question: "Tinta printer habis pas deadline?", habit: "Ink Empty", challenge: { title: "Kibas Tangan", icon: "printer", color: "text-black", desc: "Kibaskan tangan frustasi.", duration: "20 Detik", tutorial: ["Kibas.", "Kibas."] } },
+                { id: 15, question: "Kertas nyangkut (Paper Jam)?", habit: "Stuck", challenge: { title: "Tarik Napas", icon: "file", color: "text-gray-400", desc: "Tarik napas dalam sabarkan diri.", duration: "3 Kali", tutorial: ["Hirup.", "Hembus."] } },
+                { id: 16, question: "Salah input kurang nol?", habit: "Typo Error", challenge: { title: "Hapus Udara", icon: "delete", color: "text-red-500", desc: "Gerakan menghapus papan tulis.", duration: "20 Detik", tutorial: ["Gosok udara.", "Cepat."] } },
+                { id: 17, question: "Lupa lapor SPT?", habit: "Tax Evasion", challenge: { title: "Teriak TIDAK", icon: "alert-octagon", color: "text-orange-600", desc: "Teriak 'TIDAK' tanpa suara (mimik).", duration: "5 Kali", tutorial: ["Buka mulut.", "Tanpa suara."] } },
+                { id: 18, question: "Kalkulator error?", habit: "Broken Tool", challenge: { title: "Pukul Angin", icon: "activity", color: "text-gray-600", desc: "Tinju ke udara depan.", duration: "10 Kali", tutorial: ["Tinju kanan.", "Tinju kiri."] } },
+                { id: 19, question: "Buku besar sobek?", habit: "Torn Book", challenge: { title: "Tambal", icon: "book-open", color: "text-brown-500", desc: "Gerakan menempel/menambal dinding.", duration: "20 Detik", tutorial: ["Tempel.", "Tekan."] } },
+                { id: 20, question: "Dosen killer masuk kelas?", habit: "Fear", challenge: { title: "Sikap Sempurna", icon: "user-check", color: "text-black", desc: "Berdiri tegak diam mematung.", duration: "20 Detik", tutorial: ["Tegak.", "Diam."] } }
+            ],
+            MANAJEMEN: [
+                { id: 1, question: "Ngomong 'Jujurly', 'POV'?", habit: "Jaksel", challenge: { title: "Senam Muka", icon: "smile", color: "text-yellow-500", desc: "A-I-U-E-O ekstrem.", duration: "10 Kali", tutorial: ["Buka mulut.", "Gerakkan."] } },
+                { id: 2, question: "Ghosting proker organisasi?", habit: "Parasit", challenge: { title: "Lari Tempat", icon: "users", color: "text-red-500", desc: "Lari lutut tinggi.", duration: "30 Detik", tutorial: ["Angkat lutut.", "Lari."] } },
+                { id: 3, question: "Nongkrong cafe cuma air putih?", habit: "BPJS", challenge: { title: "Plank", icon: "coffee", color: "text-brown-500", desc: "Plank di lantai.", duration: "30 Detik", tutorial: ["Tahan.", "Lurus."] } },
+                { id: 4, question: "Saham nyangkut?", habit: "Investasi", challenge: { title: "Push Up", icon: "trending-down", color: "text-red-600", desc: "Push up 5 kali.", duration: "5 Kali", tutorial: ["Bawah.", "Atas."] } },
+                { id: 5, question: "Baru kerja 15 menit 'Burnout'?", habit: "Manja", challenge: { title: "Wall Sit", icon: "battery-low", color: "text-orange-600", desc: "Duduk sandar tembok.", duration: "20 Detik", tutorial: ["Sandar.", "Tahan."] } },
+                { id: 6, question: "Hobi nyuruh teman (Bossy)?", habit: "Bossy", challenge: { title: "Hormat", icon: "user", color: "text-blue-600", desc: "Hormat bendera.", duration: "30 Detik", tutorial: ["Tangan pelipis.", "Tegak."] } },
+                { id: 7, question: "Presentasi modal template?", habit: "Style", challenge: { title: "Gaya Foto", icon: "camera", color: "text-purple-500", desc: "Ganti gaya tiap 3 detik.", duration: "5 Pose", tutorial: ["Pose 1.", "Pose 2."] } },
+                { id: 8, question: "Telat datang rapat?", habit: "Late", challenge: { title: "Lari Sprint", icon: "watch", color: "text-red-500", desc: "Lari di tempat secepat kilat.", duration: "15 Detik", tutorial: ["Cepat.", "Lebih cepat."] } },
+                { id: 9, question: "Revisi proposal ditolak?", habit: "Rejected", challenge: { title: "Robek Kertas", icon: "file-minus", color: "text-gray-500", desc: "Gerakan merobek kertas imajiner.", duration: "10 Kali", tutorial: ["Tarik.", "Robek."] } },
+                { id: 10, question: "Dana proker kurang?", habit: "No Budget", challenge: { title: "Gaya Mengemis", icon: "dollar-sign", color: "text-green-600", desc: "Tadahkan tangan pasang muka sedih.", duration: "15 Detik", tutorial: ["Tadah tangan.", "Melas."] } },
+                { id: 11, question: "Sponsor nolak proposal?", habit: "Sales Fail", challenge: { title: "Senyum Paksa", icon: "smile", color: "text-yellow-400", desc: "Senyum lebar tahan 10 detik.", duration: "10 Detik", tutorial: ["Senyum.", "Tahan."] } },
+                { id: 12, question: "Notulen rapat hilang?", habit: "Careless", challenge: { title: "Tulis Udara", icon: "edit-3", color: "text-blue-500", desc: "Gerakan menulis cepat di udara.", duration: "20 Detik", tutorial: ["Tulis.", "Cepat."] } },
+                { id: 13, question: "Mic mati pas pidato?", habit: "Tech Fail", challenge: { title: "Tes Vokal", icon: "mic-off", color: "text-gray-600", desc: "Tes suara 'Tes 1 2 3' keras.", duration: "5 Kali", tutorial: ["Tes.", "Satu dua."] } },
+                { id: 14, question: "Salah kostum (Saltum)?", habit: "Fashion Fail", challenge: { title: "Catwalk", icon: "star", color: "text-pink-500", desc: "Jalan ala model (Catwalk).", duration: "10 Langkah", tutorial: ["Jalan.", "Pose."] } },
+                { id: 15, question: "Flexing di LinkedIn?", habit: "Show Off", challenge: { title: "Salaman", icon: "thumbs-up", color: "text-blue-700", desc: "Salaman dengan orang imajiner.", duration: "10 Orang", tutorial: ["Salaman.", "Senyum."] } },
+                { id: 16, question: "Debat kusir di grup WA?", habit: "Debater", challenge: { title: "Tutup Mulut", icon: "message-square", color: "text-red-400", desc: "Tutup mulut rapat pakai tangan.", duration: "20 Detik", tutorial: ["Bekap mulut.", "Diam."] } },
+                { id: 17, question: "Lupa nama klien/dosen?", habit: "Amnesia", challenge: { title: "Garuk Kepala", icon: "help-circle", color: "text-orange-500", desc: "Garuk kepala bingung.", duration: "15 Detik", tutorial: ["Garuk.", "Bingung."] } },
+                { id: 18, question: "Laser pointer mati?", habit: "Battery Die", challenge: { title: "Tunjuk Jari", icon: "mouse-pointer", color: "text-red-500", desc: "Tunjuk-tunjuk papan tulis imajiner.", duration: "20 Kali", tutorial: ["Tunjuk.", "Tunjuk."] } },
+                { id: 19, question: "Surat izin ditolak?", habit: "Bureaucracy", challenge: { title: "Memohon", icon: "file-text", color: "text-gray-500", desc: "Tangupkan tangan memohon.", duration: "15 Detik", tutorial: ["Mohon.", "Please."] } },
+                { id: 20, question: "Catering rapat basi?", habit: "Food Poison", challenge: { title: "Tahan Perut", icon: "frown", color: "text-green-800", desc: "Pegang perut bungkuk tahan.", duration: "15 Detik", tutorial: ["Pegang.", "Aduh."] } }
+            ],
+            UMUM: [
+                { id: 1, question: "Makan Mie Instan > 3x seminggu?", habit: "Micin", challenge: { title: "Jumping Jacks", icon: "utensils", color: "text-red-500", desc: "Bakar kalori 30x.", duration: "30 Kali", tutorial: ["Lompat.", "Tepuk."] } },
+                { id: 2, question: "Ke warung 100m naik motor?", habit: "Mager", challenge: { title: "Jalan Tempat", icon: "map-pin", color: "text-blue-500", desc: "Jalan di tempat 45 detik.", duration: "45 Detik", tutorial: ["Jalan.", "Ayun."] } },
+                { id: 3, question: "Titip Absen (TA)?", habit: "Ghosting", challenge: { title: "Wall Sit", icon: "ghost", color: "text-purple-600", desc: "Duduk tembok.", duration: "30 Detik", tutorial: ["Tempel.", "Tahan."] } },
+                { id: 4, question: "Tagihan Paylater numpuk?", habit: "Debt", challenge: { title: "Plank", icon: "credit-card", color: "text-orange-500", desc: "Plank tahan nafsu.", duration: "30 Detik", tutorial: ["Lurus.", "Tahan."] } },
+                { id: 5, question: "Rebahan > 6 jam?", habit: "Lazy", challenge: { title: "Burpees", icon: "activity", color: "text-green-500", desc: "Jongkok lompat berdiri.", duration: "5 Kali", tutorial: ["Bawah.", "Lompat."] } },
+                { id: 6, question: "Parkir sembarangan?", habit: "Rude", challenge: { title: "Kapal Terbang", icon: "alert-circle", color: "text-gray-700", desc: "Seimbangkan badan.", duration: "30 Detik", tutorial: ["Kaki naik.", "Rentang."] } },
+                { id: 7, question: "Pinjam barang lupa balikin?", habit: "Klepto", challenge: { title: "Bungkuk Maaf", icon: "user-minus", color: "text-pink-500", desc: "Bungkuk 90 derajat.", duration: "20 Detik", tutorial: ["Bungkuk.", "Tahan."] } },
+                { id: 8, question: "Lupa bawa kunci kos?", habit: "Locked Out", challenge: { title: "Ketuk Pintu", icon: "key", color: "text-yellow-500", desc: "Gerakan mengetuk pintu udara.", duration: "20 Kali", tutorial: ["Ketuk.", "Tok tok."] } },
+                { id: 9, question: "Token listrik bunyi tit-tit?", habit: "Low Power", challenge: { title: "Tutup Telinga", icon: "zap-off", color: "text-red-500", desc: "Tutup telinga jongkok.", duration: "10 Detik", tutorial: ["Tutup.", "Jongkok."] } },
+                { id: 10, question: "Air galon habis malas beli?", habit: "Thirsty", challenge: { title: "Angkat Galon", icon: "droplet", color: "text-blue-600", desc: "Angkat galon imajiner.", duration: "10 Kali", tutorial: ["Angkat.", "Taruh."] } },
+                { id: 11, question: "Cucian numpuk sebulan?", habit: "Dirty Laundry", challenge: { title: "Kucek Baju", icon: "shirt", color: "text-gray-400", desc: "Gerakan mengucek baju.", duration: "20 Detik", tutorial: ["Kucek.", "Peras."] } },
+                { id: 12, question: "Tetangga kamar berisik?", habit: "Noisy Neighbor", challenge: { title: "Sstt Keras", icon: "volume-x", color: "text-red-600", desc: "Tempel jari di bibir desis 'Ssst'.", duration: "5 Kali", tutorial: ["Jari bibir.", "Ssst."] } },
+                { id: 13, question: "Telat bayar kos ditagih ibu kos?", habit: "Broke", challenge: { title: "Sembunyi", icon: "home", color: "text-brown-600", desc: "Jongkok sembunyi wajah.", duration: "10 Detik", tutorial: ["Jongkok.", "Tutup muka."] } },
+                { id: 14, question: "WiFi lemot buffering?", habit: "Lagging", challenge: { title: "Putar Tangan", icon: "wifi", color: "text-blue-400", desc: "Putar tangan loading.", duration: "20 Detik", tutorial: ["Putar.", "Loading."] } },
+                { id: 15, question: "Dompet ketinggalan pas makan?", habit: "Forgetful", challenge: { title: "Tepuk Saku", icon: "pocket", color: "text-orange-400", desc: "Tepuk saku panik.", duration: "15 Detik", tutorial: ["Saku kiri.", "Saku kanan."] } },
+                { id: 16, question: "Helm basah kehujanan?", habit: "Wet", challenge: { title: "Kibas Rambut", icon: "cloud-rain", color: "text-blue-700", desc: "Kibaskan kepala/rambut.", duration: "10 Kali", tutorial: ["Kibas.", "Keringkan."] } },
+                { id: 17, question: "Kunci motor hilang?", habit: "Lost Key", challenge: { title: "Cari Keliling", icon: "search", color: "text-gray-600", desc: "Jalan muter cari kunci.", duration: "3 Putaran", tutorial: ["Jalan.", "Lihat bawah."] } },
+                { id: 18, question: "Sandal ketukar di masjid?", habit: "Sandal Swap", challenge: { title: "Lihat Kaki", icon: "footprints", color: "text-green-500", desc: "Angkat kaki bergantian cek sandal.", duration: "10 Kali", tutorial: ["Angkat kanan.", "Angkat kiri."] } },
+                { id: 19, question: "Hujan pas jemuran di luar?", habit: "Rain Panic", challenge: { title: "Lari Angkat", icon: "cloud-drizzle", color: "text-blue-500", desc: "Lari angkat tangan ambil jemuran.", duration: "20 Detik", tutorial: ["Lari.", "Ambil."] } },
+                { id: 20, question: "Lapar tengah malam?", habit: "Midnight Snack", challenge: { title: "Elus Perut", icon: "moon", color: "text-yellow-300", desc: "Elus perut lapar.", duration: "20 Detik", tutorial: ["Elus.", "Tahan."] } }
+            ]
+        };
+
+        // --- STATE VARIABLES ---
+        let appState = 'home'; // home, survey, challenge, result
+        let userType = null;
+        let activeQuestions = []; // Stores the 10 random questions
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let completedChallenges = 0;
+        let isTutorialVisible = false;
+
+        // --- DOM ELEMENTS ---
+        const appContainer = document.getElementById('app');
+
+        // --- CORE FUNCTIONS ---
+
+        // Utility: Fisher-Yates Shuffle
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function startSurvey(type) {
+            userType = type;
+            appState = 'survey';
+            currentQuestionIndex = 0;
+            score = 0;
+            completedChallenges = 0;
+
+            // RANDOMIZATION LOGIC:
+            // 1. Copy array agar data asli tidak rusak
+            // 2. Acak urutan (Shuffle)
+            // 3. Ambil 10 pertama
+            const allQuestions = [...questionsData[type]];
+            shuffleArray(allQuestions);
+            activeQuestions = allQuestions.slice(0, 10);
+
+            render();
+        }
+
+        function handleAnswer(isBadHabit) {
+            if (isBadHabit) {
+                score++;
+                appState = 'challenge';
+            } else {
+                nextQuestion();
+            }
+            render();
+        }
+
+        function nextQuestion() {
+            // Gunakan activeQuestions, bukan questionsData utama
+            if (currentQuestionIndex < activeQuestions.length - 1) {
+                currentQuestionIndex++;
+                appState = 'survey';
+                isTutorialVisible = false;
+            } else {
+                appState = 'result';
+            }
+            render();
+        }
+
+        function completeChallenge() {
+            completedChallenges++;
+            nextQuestion();
+        }
+
+        function resetApp() {
+            appState = 'home';
+            userType = null;
+            activeQuestions = [];
+            render();
+        }
+
+        function toggleTutorial() {
+            isTutorialVisible = !isTutorialVisible;
+            render();
+        }
+
+        // --- RENDER FUNCTIONS ---
+
+        function renderHome() {
+            return `
+                <div class="flex flex-col items-center justify-center min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900 text-white p-6 text-center animate-in">
+                    <div class="mb-6 animate-bounce-slow">
+                        <i data-lucide="activity" class="w-20 h-20 text-yellow-400 mx-auto drop-shadow-lg"></i>
+                    </div>
+                    <h1 class="text-5xl font-black mb-2 tracking-tighter uppercase drop-shadow-md">Campus Survival</h1>
+                    <h2 class="text-2xl text-yellow-300 mb-8 font-bold border-b-2 border-yellow-300 pb-2">Random Challenge Edition</h2>
+                    <p class="mb-8 max-w-xl text-gray-200 text-lg">
+                        Berani jujur? Dari 20 dosa mahasiswa, 10 akan dipilih secara acak untuk menghukummu!
+                    </p>
+                    
+                    <div class="grid grid-cols-2 md:grid-cols-3 gap-4 w-full max-w-5xl">
+                        ${renderMenuButton('DKV', 'palette', 'Anak DKV', 'Seni & Begadang', 'bg-pink-600')}
+                        ${renderMenuButton('TI', 'monitor', 'Anak TI', 'Coding & Kopi', 'bg-blue-600')}
+                        ${renderMenuButton('SISKOM', 'cpu', 'SisKom', 'Solder & Hardware', 'bg-orange-600')}
+                        ${renderMenuButton('MANAJEMEN', 'briefcase', 'Manajemen', 'Cuan & Rapat', 'bg-yellow-600')}
+                        ${renderMenuButton('AKUNTANSI', 'file-spreadsheet', 'Akuntansi', 'Neraca & Selisih', 'bg-teal-600')}
+                        ${renderMenuButton('UMUM', 'graduation-cap', 'Mahasiswa Umum', 'Kos & Mie Instan', 'bg-green-600')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderMenuButton(type, icon, label, sub, color) {
+            return `
+                <button onclick="startSurvey('${type}')" class="${color} hover:brightness-110 text-white p-6 rounded-2xl shadow-xl transform transition hover:scale-105 active:scale-95 flex flex-col items-center justify-center min-h-[180px] border-4 border-white/10 group">
+                    <div class="mb-3 drop-shadow-md transition-transform group-hover:scale-110">
+                        <i data-lucide="${icon}" class="w-12 h-12"></i>
+                    </div>
+                    <span class="font-bold text-xl uppercase tracking-wide">${label}</span>
+                    <span class="text-sm opacity-90 mt-1 font-medium bg-black/20 px-3 py-1 rounded-full">${sub}</span>
+                </button>
+            `;
+        }
+
+        function renderSurvey() {
+            // Ambil dari activeQuestions
+            const question = activeQuestions[currentQuestionIndex];
+            
+            return `
+                <div class="flex flex-col items-center justify-center min-h-screen bg-gray-100 text-gray-800 p-6 animate-in">
+                    <div class="w-full max-w-2xl bg-white rounded-3xl shadow-2xl overflow-hidden border-2 border-gray-200">
+                        <div class="bg-slate-800 px-6 py-6 border-b flex justify-between items-center text-white">
+                            <span class="font-bold text-lg tracking-widest">PERTANYAAN ${currentQuestionIndex + 1} / 10</span>
+                            <span class="px-4 py-2 rounded-lg bg-white/20 font-bold text-sm uppercase">${userType}</span>
+                        </div>
+                        <div class="p-10 text-center min-h-[400px] flex flex-col justify-center">
+                            <h3 class="text-3xl md:text-4xl font-extrabold mb-12 text-gray-800 leading-tight">
+                                ${question.question}
+                            </h3>
+                            <div class="grid grid-cols-2 gap-6">
+                                <button onclick="handleAnswer(false)" class="py-6 rounded-2xl border-4 border-green-500 text-green-600 text-xl font-black hover:bg-green-50 transition flex flex-col items-center justify-center gap-2 transform active:scale-95">
+                                    <i data-lucide="check-circle" class="w-10 h-10"></i>
+                                    ENGGAK KOK
+                                </button>
+                                <button onclick="handleAnswer(true)" class="py-6 rounded-2xl bg-red-600 text-white text-xl font-black hover:bg-red-700 transition shadow-lg shadow-red-200 flex flex-col items-center justify-center gap-2 transform active:scale-95">
+                                    <i data-lucide="x-circle" class="w-10 h-10"></i>
+                                    SAYA MENGAKU
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderChallenge() {
+            // Ambil dari activeQuestions
+            const data = activeQuestions[currentQuestionIndex].challenge;
+            
+            return `
+                <div class="flex flex-col items-center justify-center min-h-screen bg-red-600 text-white p-6 relative overflow-hidden animate-in">
+                    <div class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] opacity-20 pointer-events-none"></div>
+                    
+                    <div class="z-10 text-center w-full max-w-2xl">
+                        <div class="bg-white rounded-full w-32 h-32 flex items-center justify-center mx-auto mb-8 shadow-[0_0_50px_rgba(255,255,255,0.5)] animate-bounce-slow">
+                            <i data-lucide="${data.icon}" class="w-16 h-16 ${data.color}"></i>
+                        </div>
+                        
+                        <h2 class="text-6xl font-black mb-4 tracking-wider uppercase drop-shadow-lg">HUKUMAN!</h2>
+                        <p class="text-white mb-8 font-bold text-2xl bg-black/30 inline-block px-6 py-2 rounded-lg">
+                            Lakukan di depan umum sekarang!
+                        </p>
+
+                        <div class="bg-white/10 backdrop-blur-lg rounded-3xl p-8 border-4 border-white/30 shadow-2xl">
+                            <h3 class="text-4xl font-black text-yellow-300 mb-4 uppercase leading-tight">${data.title}</h3>
+                            <p class="text-2xl mb-6 font-bold text-white leading-relaxed">${data.desc}</p>
+                            
+                            <div class="inline-block bg-black/50 px-8 py-3 rounded-xl text-xl font-mono mb-8 border border-white/20 text-yellow-400 font-bold">
+                                TARGET: ${data.duration}
+                            </div>
+
+                            <div class="grid grid-cols-1 gap-4">
+                                <button onclick="toggleTutorial()" class="w-full flex items-center justify-center gap-2 text-lg bg-blue-600 hover:bg-blue-700 text-white py-4 rounded-xl transition font-bold shadow-lg">
+                                    <i data-lucide="info" class="w-6 h-6"></i>
+                                    ${isTutorialVisible ? "Tutup Tutorial" : "Cara Melakukan"}
+                                </button>
+
+                                ${isTutorialVisible ? `
+                                    <div class="bg-black/80 text-left p-6 rounded-xl text-lg space-y-3 border-l-8 border-yellow-400 animate-in tutorial-scroll max-h-60 overflow-y-auto">
+                                        ${data.tutorial.map((step, idx) => `
+                                            <p class="text-gray-100 font-medium flex items-start gap-2">
+                                                <span class="text-yellow-400 font-bold shrink-0">${idx+1}.</span> 
+                                                <span>${step}</span>
+                                            </p>
+                                        `).join('')}
+                                    </div>
+                                ` : ''}
+
+                                <button onclick="completeChallenge()" class="w-full bg-white text-red-700 font-black py-5 rounded-xl shadow-[0_10px_0_rgb(200,200,200)] hover:shadow-[0_5px_0_rgb(200,200,200)] hover:translate-y-[5px] active:translate-y-[8px] transition text-2xl flex items-center justify-center gap-3 mt-4">
+                                    <i data-lucide="check-circle" class="w-8 h-8"></i>
+                                    SUDAH DILAKUKAN!
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderResult() {
+            let title = "";
+            let desc = "";
+            let stars = 0;
+
+            // Rating logic untuk 10 pertanyaan
+            // 0-1: Bintang 5
+            // 2-4: Bintang 4
+            // 5-7: Bintang 3
+            // 8-9: Bintang 2
+            // 10: Bintang 1
+            if (score <= 1) {
+                title = "Campus Legend";
+                desc = "Kamu panutan mahasiswa! (Atau kamu jago bohong)";
+                stars = 5;
+            } else if (score <= 4) {
+                title = "Mahasiswa Normal";
+                desc = "Ada dosa dikit, tapi masih wajar. Lanjutken!";
+                stars = 4;
+            } else if (score <= 7) {
+                title = "Butuh Healing";
+                desc = "Hati-hati, skripsi lancar tapi kesehatan ambyar.";
+                stars = 3;
+            } else if (score <= 9) {
+                title = "Red Flag Berjalan";
+                desc = "Tolong segera perbaiki hidupmu sebelum DO.";
+                stars = 2;
+            } else {
+                title = "Raja/Ratu Kegelapan";
+                desc = "Kamu butuh bantuan profesional dan tidur seminggu.";
+                stars = 1;
+            }
+
+            // Generate stars HTML
+            let starsHtml = '';
+            for(let i=0; i<5; i++) {
+                const colorClass = i < stars ? 'text-yellow-400 fill-yellow-400 drop-shadow-[0_0_10px_rgba(250,204,21,0.5)]' : 'text-slate-600';
+                starsHtml += `<i data-lucide="star" class="w-12 h-12 md:w-16 md:h-16 ${colorClass} mx-1"></i>`;
+            }
+
+            return `
+                <div class="flex flex-col items-center justify-center min-h-screen bg-slate-900 text-white p-6 text-center animate-in">
+                    <div class="bg-slate-800 p-8 md:p-12 rounded-[3rem] shadow-2xl border-4 border-slate-700 max-w-2xl w-full">
+                        <h2 class="text-gray-400 text-lg uppercase tracking-[0.5em] mb-6">Analisis Dosa</h2>
+                        
+                        <div class="flex justify-center mb-8">
+                            ${starsHtml}
+                        </div>
+
+                        <h1 class="text-4xl md:text-5xl font-black mb-4 text-white">${title}</h1>
+                        <p class="text-xl text-gray-300 mb-10 leading-relaxed">${desc}</p>
+                        
+                        <div class="grid grid-cols-2 gap-6 mb-10">
+                            <div class="bg-slate-700/50 p-6 rounded-2xl border border-slate-600">
+                                <span class="block text-gray-400 text-sm uppercase font-bold mb-2">Kebiasaan Buruk</span>
+                                <span class="block text-5xl font-black text-red-500">${score}/10</span>
+                            </div>
+                            <div class="bg-slate-700/50 p-6 rounded-2xl border border-slate-600">
+                                <span class="block text-gray-400 text-sm uppercase font-bold mb-2">Hukuman Selesai</span>
+                                <span class="block text-5xl font-black text-green-500">${completedChallenges}x</span>
+                            </div>
+                        </div>
+
+                        <button onclick="resetApp()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-5 rounded-2xl font-bold transition flex items-center justify-center gap-3 text-xl shadow-lg transform active:scale-95">
+                            <i data-lucide="rotate-ccw" class="w-7 h-7"></i>
+                            Tantang Teman Lain
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- MAIN RENDER LOOP ---
+        function render() {
+            let content = '';
+            
+            switch(appState) {
+                case 'home':
+                    content = renderHome();
+                    break;
+                case 'survey':
+                    content = renderSurvey();
+                    break;
+                case 'challenge':
+                    content = renderChallenge();
+                    break;
+                case 'result':
+                    content = renderResult();
+                    break;
+            }
+
+            appContainer.innerHTML = content;
+            
+            // Re-initialize icons after DOM update
+            lucide.createIcons();
+        }
+
+        // --- INITIALIZATION ---
+        // Pre-load icons on window load then render
+        window.onload = function() {
+            render();
+        };
+
+    </script>
+</body>
+</html>
